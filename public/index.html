@@ -1,1 +1,50 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SetoranGmail</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1428;color:#edf2ff;font-family:system-ui,-apple-system,Segoe UI,Arial}.app{max-width:760px;margin:auto;padding:10px 12px 95px}.top{display:flex;align-items:center;gap:8px;padding:8px 2px}.logo{font-weight:800;color:#9a87ff;font-size:18px}.sp{flex:1}.pill,.btn{border:1px solid #33435e;background:#17243a;color:#eef2ff;border-radius:13px;padding:9px 12px}.pill{border-radius:20px;color:#aeb9cf;font-size:13px}.primary{border:0;background:linear-gradient(135deg,#8278f7,#aa86ff);font-weight:800}.notice,.hero{border-radius:18px;background:linear-gradient(135deg,#817bf0,#aa87ff);padding:18px;margin:10px 0}.notice{font-weight:750;line-height:1.25}.hero{padding:28px 24px;min-height:130px}.hero h1{margin:0 0 6px;font-size:28px}.hero p{margin:0}.card{background:#1b2940;border:1px solid #2e3d56;border-radius:17px;padding:16px;margin:13px 0}.card h2{font-size:18px;margin:0 0 13px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{background:#233650;border:1px solid #365172;border-radius:13px;padding:13px}.stat b{display:block;font-size:22px;margin-top:4px}.input,textarea,select{width:100%;background:#0e182c;border:1px solid #36475f;border-radius:11px;color:#eaf0ff;padding:13px;margin:5px 0 10px;font:inherit}textarea{min-height:105px}.row{display:flex;gap:9px}.row>*{flex:1}.item{padding:12px 0;border-bottom:1px solid #30405a}.item:last-child{border-bottom:0}.badge{float:right;padding:4px 9px;border-radius:18px;background:#075c51;color:#7ff2d5;font-size:11px;font-weight:800}.pending{background:#554c20;color:#ffe58b}.denied{background:#5c2635;color:#ff9eab}.small{font-size:13px;color:#98a6bd}.page{display:none}.page.active{display:block}.nav{position:fixed;z-index:5;bottom:9px;left:50%;transform:translateX(-50%);width:min(736px,calc(100% - 22px));display:grid;grid-template-columns:repeat(6,1fr);background:#17243aed;border:1px solid #34445d;border-radius:28px;padding:7px;backdrop-filter:blur(12px)}.nav button{border:0;background:none;color:#8d9bb0;border-radius:20px;padding:8px 2px;font-size:11px}.nav button.active{background:#9482ff;color:#fff}.danger{border-color:#b04d5e;color:#ff9ca9}.list{max-height:520px;overflow:auto}@media(max-width:520px){.pill{display:none}.logo{font-size:15px}.hero h1{font-size:25px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top"><div class="logo">✉ SetoranGmail</div><div class="sp"></div><span class="pill" id="user">@Member</span><span class="pill">💼 Rp <span id="balance">0</span></span><button class="btn primary">☁ APK</button></header>
+<div style="text-align:right"><button class="btn">❔ Tutorial</button></div>
+<div class="notice">PENTING: Sistem ini <b>tidak meminta password Gmail, OTP, cookie, atau kode pemulihan</b>. Setoran hanya menggunakan alamat email dan keterangan yang diperlukan.</div>
 
+<section id="setor" class="page active">
+<div class="hero"><h1>✦ Hai, Member!</h1><p>Kelola setoran dan lihat status pengajuanmu.</p></div>
+<div class="grid"><div class="stat">📥 Diterima<b id="accepted">0</b></div><div class="stat">💰 Saldo<b>Rp <span id="bal2">0</span></b></div></div>
+<div class="card"><h2>📥 Setor Email Baru</h2><label>Alamat email</label><input id="email" class="input" type="email" placeholder="nama@email.com"><label>Keterangan</label><textarea id="note" placeholder="Keterangan setoran (opsional)"></textarea><button class="btn primary" style="width:100%" onclick="submitDeposit()">✈ Kirim Setoran</button><p id="msg" class="small"></p></div>
+<div class="card"><h2>🕘 Riwayat Setoran</h2><div id="history" class="list"></div></div>
+</section>
+
+<section id="saldo" class="page">
+<div class="hero"><h1>💳 Keuangan Anda</h1><p>Kelola saldo dan permintaan penarikan.</p></div>
+<div class="card"><h2>💸 Request Penarikan</h2><p class="small">Minimal penarikan Rp 1.000. Jangan memasukkan password atau OTP.</p><input id="amount" class="input" type="number" min="1000" placeholder="Jumlah (Rp)"><input id="wallet" class="input" placeholder="DANA / bank + nomor rekening"><button class="btn primary" style="width:100%" onclick="withdraw()">Request Penarikan</button><p id="wmsg" class="small"></p></div>
+<div class="card"><h2>📒 Buku Mutasi</h2><div id="transactions"></div></div>
+</section>
+
+<section id="riwayat" class="page"><div class="hero"><h1>◷ Riwayat Lengkap</h1><p>Semua aktivitas akun.</p></div><div class="card"><div id="full"></div></div></section>
+<section id="checker" class="page"><div class="hero"><h1>✓ Checker</h1><p>Cek format alamat email, tanpa mencoba login.</p></div><div class="card"><textarea id="checkInput" placeholder="Satu email per baris"></textarea><button class="btn primary" onclick="check()">✓ Cek Email</button><div class="grid" style="margin-top:12px"><div class="stat">TOTAL<b id="ct">0</b></div><div class="stat">FORMAT VALID<b id="cv">0</b></div></div><p id="cres" class="small"></p></div></section>
+<section id="profil" class="page"><div class="hero"><h1>👤 Profil</h1><p>Pengaturan member.</p></div><div class="card"><h2>Profil Member</h2><input id="uname" class="input" placeholder="Nama tampilan"><input id="uemail" class="input" placeholder="Email kontak"><button class="btn primary" onclick="saveProfile()">Simpan Profil</button><p class="small" id="pmsg"></p></div></section>
+<section id="statistik" class="page"><div class="hero"><h1>▥ Statistik</h1><p>Ringkasan aktivitas akun.</p></div><div class="grid"><div class="stat">Disetor<b id="stotal">0</b></div><div class="stat">Diterima<b id="sacc">0</b></div><div class="stat">Ditolak<b id="sden">0</b></div><div class="stat">Saldo<b>Rp <span id="sbal">0</span></b></div></div></section>
+</div>
+<nav class="nav">
+<button class="active" onclick="show('setor',this)">📥<br>Setor</button><button onclick="show('saldo',this)">💳<br>Saldo</button><button onclick="show('riwayat',this)">◷<br>Riwayat</button><button onclick="show('checker',this)">✓<br>Checker</button><button onclick="show('profil',this)">♟<br>Profil</button><button onclick="show('statistik',this)">▥<br>Statistik</button>
+</nav>
+<script>
+let deposits=JSON.parse(localStorage.getItem('deposits')||'[]'), balance=Number(localStorage.getItem('balance')||0), transactions=JSON.parse(localStorage.getItem('transactions')||'[]');
+const $=id=>document.getElementById(id);
+function show(id,b){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');scrollTo(0,0)}
+function save(){localStorage.setItem('deposits',JSON.stringify(deposits));localStorage.setItem('balance',balance);localStorage.setItem('transactions',JSON.stringify(transactions))}
+function render(){let h=deposits.slice().reverse().map(d=>`<div class="item"><b>${esc(d.email)}</b><span class="badge ${d.status==='PENDING'?'pending':d.status==='DENIED'?'denied':''}">${d.status}</span><br><span class="small">${esc(d.note||'Tanpa keterangan')} • ${d.date}</span></div>`).join('');$('history').innerHTML=h||'<p class="small">Belum ada setoran.</p>';$('full').innerHTML=h||'<p class="small">Belum ada aktivitas.</p>';$('accepted').textContent=deposits.filter(d=>d.status==='ACCEPTED').length;$('balance').textContent=balance.toLocaleString('id-ID');$('bal2').textContent=balance.toLocaleString('id-ID');$('sbal').textContent=balance.toLocaleString('id-ID');$('stotal').textContent=deposits.length;$('sacc').textContent=deposits.filter(d=>d.status==='ACCEPTED').length;$('sden').textContent=deposits.filter(d=>d.status==='DENIED').length;$('transactions').innerHTML=transactions.slice().reverse().map(t=>`<div class="item">${t.text}<br><span class="small">${t.date}</span></div>`).join('')||'<p class="small">Belum ada mutasi.</p>'}
+function submitDeposit(){let e=$('email').value.trim(),n=$('note').value.trim();if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(e)){ $('msg').textContent='Masukkan alamat email yang valid.';return}deposits.push({email:e,note:n,status:'PENDING',date:new Date().toLocaleString('id-ID')});save();$('email').value='';$('note').value='';$('msg').textContent='Setoran berhasil dikirim dan menunggu pemeriksaan admin.';render()}
+function withdraw(){let a=Number($('amount').value),w=$('wallet').value.trim();if(a<1000||a>balance){$('wmsg').textContent='Jumlah tidak valid atau melebihi saldo.';return}if(!w){$('wmsg').textContent='Isi tujuan pembayaran.';return}balance-=a;transactions.push({text:`💸 Penarikan Rp ${a.toLocaleString('id-ID')} → ${esc(w)} [PENDING]`,date:new Date().toLocaleString('id-ID')});save();render();$('wmsg').textContent='Request penarikan dibuat.'}
+function check(){let a=$('checkInput').value.split(/\\n/).map(x=>x.trim()).filter(Boolean),v=a.filter(x=>/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(x)).length;$('ct').textContent=a.length;$('cv').textContent=v;$('cres').textContent=`${v} format valid, ${a.length-v} format tidak valid.`}
+function saveProfile(){localStorage.setItem('displayName',$('uname').value.trim());localStorage.setItem('contactEmail',$('uemail').value.trim());$('user').textContent='@'+($('uname').value.trim()||'Member');$('pmsg').textContent='Profil tersimpan di perangkat ini.'}
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+render();
+</script>
+</body></html>
